@@ -1,14 +1,16 @@
+# Related upstream issue: https://github.com/google/mozc/issues/474
 diff --git a/src/base/system_util.cc b/src/base/system_util.cc
 index 0981fa1..7833d30 100644
 --- a/src/base/system_util.cc
 +++ b/src/base/system_util.cc
-@@ -31,7 +31,9 @@
+@@ -31,8 +31,10 @@
  
  #include <cstdint>
  #include <cstring>
 +#include <filesystem>
  #include <string>
 +#include <system_error>
+ #include <utility>
  
  #include "absl/base/no_destructor.h"
  #include "absl/log/check.h"

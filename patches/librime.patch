@@ -1,11 +1,11 @@
 diff --git a/src/CMakeLists.txt b/src/CMakeLists.txt
-index 8faa61f..5170fa2 100644
+index d7e4c8a..5e89b10 100644
 --- a/src/CMakeLists.txt
 +++ b/src/CMakeLists.txt
-@@ -166,6 +166,14 @@ if(BUILD_SHARED_LIBS)
+@@ -156,15 +156,26 @@ if(BUILD_SHARED_LIBS)
  else()
    add_library(rime-static STATIC ${rime_src})
-   target_link_libraries(rime-static ${rime_deps})
+   target_link_libraries(rime-static PUBLIC ${rime_deps})
 +  if (EMSCRIPTEN OR (APPLE AND NOT IOS))
 +    target_compile_definitions(rime-static PRIVATE -DUSE_WEBVIEW)
 +    target_link_options(rime-static PUBLIC
@@ -17,6 +17,21 @@ index 8faa61f..5170fa2 100644
    set_target_properties(rime-static PROPERTIES
      OUTPUT_NAME "rime" PREFIX "lib"
      ARCHIVE_OUTPUT_DIRECTORY ${PROJECT_BINARY_DIR}/lib)
+   install(TARGETS rime-static DESTINATION ${CMAKE_INSTALL_FULL_LIBDIR})
+ endif()
+ if(ENABLE_LOGGING)
+-  # Keep spdlog out of the public include/link interface.  CMake still
+-  # propagates it as a link-only dependency for static builds.
+-  target_link_libraries(${rime_library} PRIVATE spdlog::spdlog)
++  # Compile spdlog into librime.a so existing static consumers need no extra library.
++  target_link_libraries(${rime_library} PRIVATE spdlog::spdlog_header_only)
++  install(FILES
++    "${PROJECT_SOURCE_DIR}/deps/spdlog/LICENSE"
++    "${PROJECT_SOURCE_DIR}/deps/spdlog/include/spdlog/fmt/bundled/fmt.license.rst"
++    DESTINATION ${CMAKE_INSTALL_FULL_DATADIR}/licenses/librime/spdlog)
+ endif()
+ if(DEFINED RIME_SETUP_EXTRA_MODULES)
+   target_compile_definitions(${rime_library} PRIVATE
 diff --git a/src/rime/engine.cc b/src/rime/engine.cc
 index 67d4f81..e6b60a0 100644
 --- a/src/rime/engine.cc
@@ -30,7 +45,7 @@ index 67d4f81..e6b60a0 100644
  
  // implementations
 diff --git a/src/rime/engine.h b/src/rime/engine.h
-index 6b51a68..c5b8f7e 100644
+index 80ff270..4e90328 100644
 --- a/src/rime/engine.h
 +++ b/src/rime/engine.h
 @@ -16,6 +16,7 @@ namespace rime {
@@ -41,7 +56,7 @@ index 6b51a68..c5b8f7e 100644
  
  class Engine : public Messenger {
   public:
-@@ -35,6 +36,7 @@ class Engine : public Messenger {
+@@ -36,6 +37,7 @@ class Engine : public Messenger {
    void set_active_engine(Engine* engine = nullptr) { active_engine_ = engine; }
  
    RIME_DLL static Engine* Create();
@@ -50,7 +65,7 @@ index 6b51a68..c5b8f7e 100644
   protected:
    Engine();
 diff --git a/src/rime/gear/navigator.cc b/src/rime/gear/navigator.cc
-index a83d9ca..2cc4f14 100644
+index e009716..5fe5104 100644
 --- a/src/rime/gear/navigator.cc
 +++ b/src/rime/gear/navigator.cc
 @@ -16,6 +16,9 @@
@@ -63,7 +78,7 @@ index a83d9ca..2cc4f14 100644
  namespace rime {
  
  static Navigator::ActionDef navigation_actions[] = {
-@@ -82,7 +85,7 @@ ProcessResult Navigator::ProcessKeyEvent(const KeyEvent& key_event) {
+@@ -92,7 +95,7 @@ ProcessResult Navigator::ProcessKeyEvent(const KeyEvent& key_event) {
    if (!ctx->IsComposing())
      return kNoop;
    TextOrientation text_orientation =
@@ -221,10 +236,10 @@ index 5e4bfce..e88aace 100644
    enum CandidateListLayout {
      Stacked = 0,
 diff --git a/src/rime/lever/deployment_tasks.cc b/src/rime/lever/deployment_tasks.cc
-index 6e6ff89..35769d9 100644
+index 344c2b3..ed09b82 100644
 --- a/src/rime/lever/deployment_tasks.cc
 +++ b/src/rime/lever/deployment_tasks.cc
-@@ -435,11 +435,6 @@ bool ConfigFileUpdate::Run(Deployer* deployer) {
+@@ -480,11 +480,6 @@ bool ConfigFileUpdate::Run(Deployer* deployer) {
    path source_config_path(shared_data_path / file_name_);
    path dest_config_path(user_data_path / file_name_);
    path trash = user_data_path / "trash";
@@ -253,10 +268,10 @@ index a69ae74..9b3d4b1 100644
    time_t last_active_time_ = 0;
    string commit_text_;
  };
-diff --git a/src/rime_api_impl.h b/src/rime_api_impl.h
-index 30f4514..c17d479 100644
---- a/src/rime_api_impl.h
-+++ b/src/rime_api_impl.h
+diff --git a/src/rime_api_impl.cc b/src/rime_api_impl.cc
+index 9c9a291..9d79b06 100644
+--- a/src/rime_api_impl.cc
++++ b/src/rime_api_impl.cc
 @@ -17,6 +17,8 @@
  #include <rime/setup.h>
  #include <rime/signature.h>

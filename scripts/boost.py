@@ -1,7 +1,7 @@
 import os
 import subprocess
 
-from common import MACOS_ARCH, PLATFORM, CMakeBuilder, cache, ensure, rmrf, sed
+from common import MACOS_ARCH, PLATFORM, CMakeBuilder, cache, ensure, rmrf
 
 with open(".boost-version") as f:
     version = f.read().strip()
@@ -27,12 +27,6 @@ if os.path.isdir("boost"):
 if not os.path.isdir("boost"):
     ensure("tar", ["xJf", f"cache/{boost_tar}", "-C", "."])
     ensure("mv", [f"{boost_dir}", "boost"])
-
-# For js, but harmless for non-windows platform so no need to revert.
-sed(
-    "boost/libs/container/include/boost/container/detail/thread_mutex.hpp",
-    "s/#if defined(BOOST_HAS_PTHREADS)/#if 1/",
-)
 
 libs = "algorithm;bimap;container;crc;interprocess;iostreams;multi_index;ptr_container;scope_exit;signals2;uuid;vmd"
 

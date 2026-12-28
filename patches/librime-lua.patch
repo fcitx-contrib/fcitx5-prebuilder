@@ -44,3 +44,12 @@ index 42f2ebb..7201923 100644
  
  aux_source_directory(src RIME_LUA_SRC)
  aux_source_directory(src/lib RIME_LUA_LIB_SRC)
+diff --git a/src/lib/lua_templates.h b/src/lib/lua_templates.h
+--- a/src/lib/lua_templates.h
++++ b/src/lib/lua_templates.h
+@@ -5,4 +5,5 @@
+ #include <typeinfo>
+ #include <vector>
+ #include <set>
++#include <cstdlib>
+ #include <cstring>

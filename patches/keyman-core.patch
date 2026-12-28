@@ -1,3 +1,13 @@
+diff --git a/core/src/state.cpp b/core/src/state.cpp
+--- a/core/src/state.cpp
++++ b/core/src/state.cpp
+@@ -10,5 +10,6 @@
+ #include "processor.hpp"
+ #include <keyman/keyman_core_api_consts.h>
+ #include <cstring>
++#include <iterator>
+
+ using namespace km::core;
 diff --git a/core/tests/meson.build b/core/tests/meson.build
 index ce0f68a257..5c350079e7 100644
 --- a/core/tests/meson.build
